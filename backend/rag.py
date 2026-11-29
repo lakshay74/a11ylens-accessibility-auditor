@@ -40,6 +40,7 @@ RULE_TO_CRITERIA: dict[str, list[str]] = {
     "aria-input-field-name": ["4.1.2"],
     "aria-hidden-focus": ["4.1.2"],
     "duplicate-id-aria": ["4.1.2"],
+    "target-size": ["2.5.8"],
 }
 
 STOP_WORDS = {

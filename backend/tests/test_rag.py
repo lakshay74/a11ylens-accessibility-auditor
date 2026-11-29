@@ -1,0 +1,27 @@
+"""Focused tests for curated axe-to-WCAG retrieval mappings."""
+
+from __future__ import annotations
+
+import unittest
+from unittest.mock import patch
+
+from backend.rag import load_criteria, retrieve_criteria
+
+
+class RetrievalMappingTests(unittest.TestCase):
+    def test_target_size_prefers_wcag_258_over_lexical_ranking(self) -> None:
+        criteria_by_id = {criterion["id"]: criterion for criterion in load_criteria()}
+        unrelated = criteria_by_id["1.4.3"]
+
+        with (
+            patch("backend.rag._get_vector_backend", return_value=None),
+            patch("backend.rag._lexical_rank", return_value=[unrelated]),
+        ):
+            result = retrieve_criteria("target-size", "Targets should be large enough.")
+
+        self.assertEqual(result.criteria[0]["id"], "2.5.8")
+        self.assertIn("axe rule mapping", result.method)
+
+
+if __name__ == "__main__":
+    unittest.main()
