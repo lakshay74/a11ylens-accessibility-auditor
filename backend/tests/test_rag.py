@@ -13,6 +13,7 @@ class RetrievalMappingTests(unittest.TestCase):
         criteria_by_id = {criterion["id"]: criterion for criterion in load_criteria()}
         unrelated = criteria_by_id["1.4.3"]
         expected = {
+            "label-content-name-mismatch": "2.5.3",
             "aria-valid-attr-value": "4.1.2",
             "aria-required-children": "1.3.1",
         }

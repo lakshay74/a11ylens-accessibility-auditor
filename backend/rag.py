@@ -31,6 +31,7 @@ RULE_TO_CRITERIA: dict[str, list[str]] = {
     "document-title": ["2.4.2"],
     "link-name": ["2.4.4", "4.1.2"],
     "heading-order": ["1.3.1"],
+    "label-content-name-mismatch": ["2.5.3"],
     "aria-required-children": ["1.3.1"],
     "aria-valid-attr-value": ["4.1.2"],
     "html-has-lang": ["3.1.1"],
