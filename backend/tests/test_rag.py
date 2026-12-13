@@ -9,6 +9,16 @@ from backend.rag import load_criteria, retrieve_criteria
 
 
 class RetrievalMappingTests(unittest.TestCase):
+    def test_retrieval_never_exceeds_requested_limit(self) -> None:
+        with patch("backend.rag._get_vector_backend", return_value=None):
+            for limit in (-1, 0, 1, 2):
+                with self.subTest(limit=limit):
+                    result = retrieve_criteria(
+                        "link-name", "Links must have discernible text.", limit=limit
+                    )
+
+                    self.assertEqual(len(result.criteria), max(0, limit))
+
     def test_aria_fixture_rules_prefer_their_axe_tag_criteria(self) -> None:
         criteria_by_id = {criterion["id"]: criterion for criterion in load_criteria()}
         unrelated = criteria_by_id["1.4.3"]

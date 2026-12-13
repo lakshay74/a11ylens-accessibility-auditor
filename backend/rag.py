@@ -175,7 +175,13 @@ def retrieve_criteria(
     limit: int = 3,
     context: str = "",
 ) -> RetrievalResult:
-    """Prefer curated axe mappings, then fill from semantic or lexical search."""
+    """Prefer curated axe mappings, then fill from semantic or lexical search.
+
+    A nonpositive limit requests no criteria and returns an empty result.
+    """
+
+    if limit <= 0:
+        return RetrievalResult((), "No criteria requested")
 
     criteria = load_criteria()
     by_id = {criterion["id"]: criterion for criterion in criteria}
@@ -196,6 +202,8 @@ def retrieve_criteria(
 
     selected_ids = {criterion["id"] for criterion in selected}
     for criterion in ranked:
+        if len(selected) >= limit:
+            break
         if criterion["id"] in selected_ids:
             continue
         selected.append(criterion)
