@@ -2,13 +2,34 @@
 
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from backend.rag import load_criteria, retrieve_criteria
+from backend.rag import RULE_TO_CRITERIA, load_criteria, retrieve_criteria
 
 
 class RetrievalMappingTests(unittest.TestCase):
+    def test_recorded_fixture_rules_keep_their_curated_wcag_references(self) -> None:
+        run_path = Path(__file__).resolve().parents[2] / "evaluation" / "RUN_2026-11-28.json"
+        with run_path.open(encoding="utf-8") as run_file:
+            run = json.load(run_file)
+
+        rules = run["fixtures"]["intentional-issues.html"]["violations"]
+        available_criteria = {criterion["id"] for criterion in load_criteria()}
+        with patch("backend.rag._get_vector_backend", return_value=None):
+            for rule in rules:
+                rule_id = rule["id"]
+                with self.subTest(rule_id=rule_id):
+                    self.assertIn(rule_id, RULE_TO_CRITERIA)
+                    mapped = set(RULE_TO_CRITERIA[rule_id])
+                    self.assertTrue(mapped <= available_criteria)
+
+                    result = retrieve_criteria(rule_id, "Fixture rule description.")
+                    returned = {criterion["id"] for criterion in result.criteria}
+                    self.assertTrue(mapped <= returned)
+
     def test_retrieval_never_exceeds_requested_limit(self) -> None:
         with patch("backend.rag._get_vector_backend", return_value=None):
             for limit in (-1, 0, 1, 2):
