@@ -117,7 +117,7 @@ The corpus uses short summaries from W3C WAI's Understanding documents. W3C desc
 
 Start the API from the project root:
 
-```powershell
+``powershell
 backend/.venv/Scripts/python.exe -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
 
